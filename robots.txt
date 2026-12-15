@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /php/
+
+# Замените домен на свой после деплоя
+Sitemap: https://remontpro-kazan.ru/sitemap.xml

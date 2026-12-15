@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- ============ SEO (замените домен после деплоя) ============ -->
+    <title>Ремонт квартир под ключ в Казани — рассчитайте смету за 1 минуту</title>
+    <meta name="description" content="Капитальный и дизайнерский ремонт квартир в Казани по фиксированной смете. Пройдите квиз из 5 вопросов — получите расчёт стоимости, сроков и скидку 10%. Работаем по договору, гарантия 2 года.">
+    <link rel="canonical" href="https://remontpro-kazan.ru/">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ru_RU">
+    <meta property="og:url" content="https://remontpro-kazan.ru/">
+    <meta property="og:site_name" content="РемонтПро">
+    <meta property="og:title" content="Ремонт под ключ в Казани — смета за 1 минуту">
+    <meta property="og:description" content="Квиз-калькулятор: 5 вопросов — и вы знаете примерную стоимость, сроки ремонта и персональную скидку 10%.">
+    <meta property="og:image" content="https://remontpro-kazan.ru/img/hero-renovation.jpg">
+    <meta property="og:image:width" content="1344">
+    <meta property="og:image:height" content="768">
+
+    <!-- Иконки и стили -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+    <!-- Шрифты: self-hosted Golos Text (cyrillic + latin) -->
+    <link rel="preload" href="fonts/golos-text-400-900-normal-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="fonts/fonts.css">
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- JSON-LD: локальный бизнес -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "LocalBusiness",
+        "name": "РемонтПро",
+        "description": "Ремонт квартир под ключ в Казани: фиксированная смета, договор, гарантия 2 года.",
+        "url": "https://remontpro-kazan.ru/",
+        "image": "https://remontpro-kazan.ru/img/hero-renovation.jpg",
+        "telephone": "+7 (843) 000-00-00",
+        "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Казань",
+            "addressCountry": "RU"
+        },
+        "openingHours": "Mo-Su 09:00-20:00",
+        "priceRange": "4900-13500 RUB/м²"
+    }
+    </script>
+
+    <script src="js/quiz.js" defer></script>
+</head>
+<body>
+    <!-- ================= Шапка ================= -->
+    <header class="header">
+        <div class="container header__inner">
+            <a href="#" class="logo" aria-label="РемонтПро — на главную">
+                <span class="logo__mark" aria-hidden="true">РП</span>
+                <span class="logo__text"><strong>РемонтПро</strong><small>ремонт квартир · Казань</small></span>
+            </a>
+            <div class="header__actions">
+                <a class="header__phone" href="tel:+78430000000">+7 (843) 000-00-00</a>
+                <a class="btn btn--accent" href="#quiz">Рассчитать смету</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ================= Hero ================= -->
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="container hero__inner">
+                <div class="hero__content">
+                    <p class="hero__kicker">Ремонт под ключ · Казань и пригород</p>
+                    <h1 class="hero__title" id="hero-title">
+                        Ремонт квартиры <em>по фиксированной смете</em> — без «доплат по ходу»
+                    </h1>
+                    <p class="hero__lead">
+                        Смета и сроки закрепляются в договоре до начала работ.
+                        Пройдите короткий квиз — получите расчёт и скидку 10% прямо сейчас.
+                    </p>
+                    <div class="hero__actions">
+                        <a class="btn btn--accent btn--lg" href="#quiz">Рассчитать смету за 1 минуту</a>
+                        <a class="btn btn--outline btn--lg" href="#steps">Как мы работаем</a>
+                    </div>
+                    <ul class="hero__chips" aria-label="Гарантии компании">
+                        <li>Договор и точная смета</li>
+                        <li>Гарантия 2 года</li>
+                        <li>Оплата по этапам</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= Квиз-калькулятор (ядро страницы) ================= -->
+        <section class="quiz section" id="quiz" aria-labelledby="quiz-title">
+            <div class="container">
+                <h2 class="section__title quiz__heading" id="quiz-title">Квиз-калькулятор: смета, сроки и скидка</h2>
+                <p class="quiz__sub">5 вопросов · 1 минута · результат без звонков</p>
+
+                <div class="quiz-card" id="quiz-card">
+                    <!-- Прогресс-бар и номер шага -->
+                    <div class="quiz-progress">
+                        <div class="quiz-progress__bar" role="progressbar"
+                             aria-valuemin="0" aria-valuemax="100" aria-valuenow="20"
+                             aria-label="Прогресс квиза" id="quiz-bar"></div>
+                    </div>
+                    <p class="quiz-progress__label" id="quiz-step-label" aria-live="polite">Шаг 1 из 5</p>
+
+                    <!-- Шаг 1: тип объекта -->
+                    <fieldset class="quiz-step" data-step="0">
+                        <legend class="quiz-step__title">Что ремонтируем?</legend>
+                        <div class="quiz-options">
+                            <label class="quiz-option">
+                                <input type="radio" name="object" value="Новостройка" data-coef="1.0">
+                                <span class="quiz-option__body">
+                                    <strong>Новостройка</strong>
+                                    <small>сдаём дом без отделки — стартуем с чистового</small>
+                                </span>
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="object" value="Вторичка" data-coef="1.08">
+                                <span class="quiz-option__body">
+                                    <strong>Вторичка</strong>
+                                    <small>нужен демонтаж старой отделки</small>
+                                </span>
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="object" value="Дом или коттедж" data-coef="1.15">
+                                <span class="quiz-option__body">
+                                    <strong>Дом или коттедж</strong>
+                                    <small>учитываем коммуникации и площадь больше</small>
+                                </span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <!-- Шаг 2: площадь -->
+                    <fieldset class="quiz-step" data-step="1" hidden>
+                        <legend class="quiz-step__title">Площадь помещения</legend>
+                        <div class="quiz-slider">
+                            <output class="quiz-slider__value" id="area-output" for="area-input">50 м²</output>
+                            <input type="range" id="area-input" name="area"
+                                   min="20" max="200" step="5" value="50"
+                                   aria-label="Площадь в квадратных метрах">
+                            <div class="quiz-slider__scale" aria-hidden="true">
+                                <span>20</span><span>200 м²</span>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <!-- Шаг 3: тип ремонта -->
+                    <fieldset class="quiz-step" data-step="2" hidden>
+                        <legend class="quiz-step__title">Какой ремонт вам нужен?</legend>
+                        <div class="quiz-options">
+                            <label class="quiz-option">
+                                <input type="radio" name="renovation" value="Косметический" data-rate="4900">
+                                <span class="quiz-option__body">
+                                    <strong>Косметический</strong>
+                                    <small>4 900 ₽/м² · обновить отделку без перепланировок</small>
+                                </span>
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="renovation" value="Капитальный" data-rate="8500">
+                                <span class="quiz-option__body">
+                                    <strong>Капитальный</strong>
+                                    <small>8 500 ₽/м² · электрика, сантехника, стяжка, отделка</small>
+                                </span>
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="renovation" value="Дизайнерский" data-rate="13500">
+                                <span class="quiz-option__body">
+                                    <strong>Дизайнерский</strong>
+                                    <small>13 500 ₽/м² · авторский проект и нестандартные решения</small>
+                                </span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <!-- Шаг 4: доп. работы -->
+                    <fieldset class="quiz-step" data-step="3" hidden>
+                        <legend class="quiz-step__title">Что включить в смету? <span class="quiz-step__hint">(можно несколько)</span></legend>
+                        <div class="quiz-options quiz-options--multi">
+                            <label class="quiz-option">
+                                <input type="checkbox" name="extras[]" value="Полная замена электрики" data-perm2="1200">
+                                <span class="quiz-option__body">
+                                    <strong>Замена электрики</strong>
+                                    <small>+1 200 ₽/м² · провода, щит, розетки</small>
+                                </span>
+                            </label>
+                            <label class="quiz-option">
+                                <input type="checkbox" name="extras[]" value="Санузел под ключ" data-fixed="95000">
+                                <span class="quiz-option__body">
+                                    <strong>Санузел под ключ</strong>
+                                    <small>+95 000 ₽ · гидроизоляция, плитка, сантехника</small>
+                                </span>
+                            </label>
+                            <label class="quiz-option">
+                                <input type="checkbox" name="extras[]" value="Стяжка и выравнивание" data-perm2="900">
+                                <span class="quiz-option__body">
+                                    <strong>Стяжка и выравнивание</strong>
+                                    <small>+900 ₽/м² · идеальный пол под отделку</small>
+                                </span>
+                            </label>
+                            <label class="quiz-option">
+                                <input type="checkbox" name="extras[]" value="Дизайн-проект" data-perm2="1500">
+                                <span class="quiz-option__body">
+                                    <strong>Дизайн-проект</strong>
+                                    <small>+1 500 ₽/м² · 3D-визуализация и ведомость материалов</small>
+                                </span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <!-- Шаг 5: контакты -->
+                    <fieldset class="quiz-step" data-step="4" hidden>
+                        <legend class="quiz-step__title">Куда отправить расчёт и скидку?</legend>
+                        <div class="quiz-form">
+                            <div class="quiz-form__field">
+                                <label for="q-name">Имя <span class="req">*</span></label>
+                                <input type="text" id="q-name" name="name" autocomplete="name"
+                                       placeholder="Как к вам обращаться" maxlength="60">
+                                <span class="quiz-form__error" data-error-for="q-name"></span>
+                            </div>
+                            <div class="quiz-form__field">
+                                <label for="q-phone">Телефон <span class="req">*</span></label>
+                                <input type="tel" id="q-phone" name="phone" autocomplete="tel"
+                                       placeholder="+7 ___ ___-__-__" maxlength="18">
+                                <span class="quiz-form__error" data-error-for="q-phone"></span>
+                            </div>
+                            <div class="quiz-form__field">
+                                <label for="q-comment">Комментарий <span class="quiz-step__hint">(необязательно)</span></label>
+                                <input type="text" id="q-comment" name="comment"
+                                       placeholder="Например: студия в новостройке, заселяемся в мае" maxlength="300">
+                            </div>
+                            <label class="quiz-consent">
+                                <input type="checkbox" id="q-consent" name="consent">
+                                <span>Согласен(а) на обработку персональных данных (152-ФЗ)</span>
+                            </label>
+                            <span class="quiz-form__error" data-error-for="q-consent"></span>
+                        </div>
+                    </fieldset>
+
+                    <!-- Навигация квиза -->
+                    <div class="quiz-nav">
+                        <button type="button" class="btn btn--outline quiz-nav__back" id="quiz-back" hidden>Назад</button>
+                        <button type="button" class="btn btn--accent btn--lg quiz-nav__next" id="quiz-next">Далее</button>
+                        <button type="submit" class="btn btn--accent btn--lg quiz-nav__submit" id="quiz-submit" hidden form="quiz-form">Получить расчёт и скидку</button>
+                    </div>
+
+                    <!-- Результат (заполняется из JS) -->
+                    <div class="quiz-result" id="quiz-result" hidden>
+                        <!-- результат подставляется скриптом -->
+                    </div>
+                </div>
+
+                <p class="quiz__note">
+                    Расчёт предварительный: точную смету составим после бесплатного
+                    выезда замерщика. Данные из квиза уходят нам в Telegram
+                    и в таблицу заявок — без спама и передачи третьим лицам.
+                </p>
+
+                <!-- Скрытая форма-носитель для нативной отправки из квиза -->
+                <form id="quiz-form" novalidate hidden></form>
+            </div>
+        </section>
+
+        <!-- ================= Преимущества ================= -->
+        <section class="features section" aria-labelledby="features-title">
+            <div class="container">
+                <h2 class="section__title" id="features-title">Почему нас выбирают</h2>
+                <div class="features__grid">
+                    <article class="feature">
+                        <h3>Смета не растёт</h3>
+                        <p>Цена фиксируется в договоре до начала работ. Если мы ошиблись в расчётах — доплачиваете не вы.</p>
+                    </article>
+                    <article class="feature">
+                        <h3>Оплата по этапам</h3>
+                        <p>Платите за принятую работу: демонтаж → черновая → чистовая. Никаких предоплат 100%.</p>
+                    </article>
+                    <article class="feature">
+                        <h3>Гарантия 2 года</h3>
+                        <p>На все виды работ — письменная гарантия. Проблема по нашей вине устраняется бесплатно.</p>
+                    </article>
+                    <article class="feature">
+                        <h3>Фотоотчёт каждый день</h3>
+                        <p>Пришлём фото и видео хода работ в Telegram, даже если вы в другом городе.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= Этапы работы ================= -->
+        <section class="steps section" id="steps" aria-labelledby="steps-title">
+            <div class="container">
+                <h2 class="section__title" id="steps-title">Как проходит ремонт</h2>
+                <ol class="steps__grid">
+                    <li class="step-card"><span class="step-card__num">1</span><h3>Замер</h3><p>Бесплатный выезд замерщика в удобное время, включая выходные.</p></li>
+                    <li class="step-card"><span class="step-card__num">2</span><h3>Смета</h3><p>Точный расчёт по вашей квиз-заявке — за 2 рабочих дня.</p></li>
+                    <li class="step-card"><span class="step-card__num">3</span><h3>Договор</h3><p>Фиксируем цену, сроки, состав работ и график оплат.</p></li>
+                    <li class="step-card"><span class="step-card__num">4</span><h3>Ремонт</h3><p>Работаем по графику, фотоотчёт — каждый день в Telegram.</p></li>
+                    <li class="step-card"><span class="step-card__num">5</span><h3>Приёмка</h3><p>Вы проверяете по чек-листу, мы устраняем замечания и даём гарантию.</p></li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- ================= Примеры работ (плейсхолдеры) ================= -->
+        <section class="gallery section" aria-labelledby="gallery-title">
+            <div class="container">
+                <h2 class="section__title" id="gallery-title">Примеры работ</h2>
+                <p class="quiz__note">
+                    Плейсхолдеры: замените блоки ниже на реальные фото объектов
+                    (например, <code>img/work-1.jpg … work-4.jpg</code>).
+                </p>
+                <div class="gallery__grid">
+                    <figure class="gallery-item gallery-item--1"><figcaption>Студия 28 м², ЖК «Светлая» · косметический</figcaption></figure>
+                    <figure class="gallery-item gallery-item--2"><figcaption>2-комнатная 54 м², вторичка · капитальный</figcaption></figure>
+                    <figure class="gallery-item gallery-item--3"><figcaption>3-комнатная 78 м², ЖК «Панорама» · дизайнерский</figcaption></figure>
+                    <figure class="gallery-item gallery-item--4"><figcaption>Санузел под ключ, вторичка · 4,5 м²</figcaption></figure>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= FAQ ================= -->
+        <section class="faq section" aria-labelledby="faq-title">
+            <div class="container faq__inner">
+                <div class="faq__intro">
+                    <h2 class="section__title" id="faq-title">Частые вопросы</h2>
+                </div>
+                <div class="faq__list">
+                    <details class="faq-item">
+                        <summary><h3>Смета действительно не вырастет?</h3></summary>
+                        <p>Да. После замера составляем детальную смету с позициями и объёмами — она прикладывается к договору. Доплаты возможны только если вы сами добавите работы.</p>
+                    </details>
+                    <details class="faq-item">
+                        <summary><h3>Сколько идёт ремонт?</h3></summary>
+                        <p>Косметический — около 1 месяца, капитальный — 2–3, дизайнерский — 3–4. Точный график фиксируем в договоре с штрафами за нашую просрочку.</p>
+                    </details>
+                    <details class="faq-item">
+                        <summary><h3>Где живёте во время ремонта?</h3></summary>
+                        <p>Как удобно вам: можем работать поэтапно по комнатам или закрыть пыльными плёнками и работать, пока вы живёте в квартире.</p>
+                    </details>
+                    <details class="faq-item">
+                        <summary><h3>Материалы закупаете вы или я?</h3></summary>
+                        <p>По желанию. Чаще закупаем мы: получаем скидки поставщиков до 15% и отвечаем за качество — эти скидки уже учтены в смете.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= Подвал ================= -->
+    <footer class="footer">
+        <div class="container footer__inner">
+            <div>
+                <a href="#" class="logo" aria-label="РемонтПро — на главную">
+                    <span class="logo__mark" aria-hidden="true">РП</span>
+                    <span class="logo__text"><strong>РемонтПро</strong><small>ремонт квартир · Казань</small></span>
+                </a>
+                <p class="footer__note">Демо-проект для портфолио. Цены и цифры условные.</p>
+            </div>
+            <nav aria-label="Навигация в подвале">
+                <ul class="footer__nav">
+                    <li><a href="#quiz">Квиз</a></li>
+                    <li><a href="#steps">Этапы</a></li>
+                    <li><a href="#faq">Вопросы</a></li>
+                </ul>
+            </nav>
+            <div class="footer__contacts">
+                <a href="tel:+78430000000">+7 (843) 000-00-00</a>
+                <a href="https://t.me/remontpro_kazan" target="_blank" rel="noopener">Telegram</a>
+                <span>Ежедневно 9:00–20:00</span>
+            </div>
+        </div>
+        <div class="container footer__bottom">
+            <p>© <span id="year">2025</span> РемонтПро</p>
+        </div>
+    </footer>
+</body>
+</html>
