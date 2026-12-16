@@ -19,9 +19,38 @@ header('X-Content-Type-Options: nosniff');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
+    header('Allow: POST');
     echo json_encode(['ok' => false, 'message' => 'Метод не поддерживается']);
     exit;
 }
+
+/* CSRF-lite: отклоняем чужие Origin */
+if (!empty($_SERVER['HTTP_ORIGIN'])) {
+    $originHost = parse_url($_SERVER['HTTP_ORIGIN'], PHP_URL_HOST);
+    $siteHost   = parse_url($_SERVER['HTTP_HOST'] ?? '', PHP_URL_HOST) ?: ($_SERVER['HTTP_HOST'] ?? '');
+    if ($originHost && strcasecmp($originHost, (string) $siteHost) !== 0) {
+        http_response_code(403);
+        echo json_encode(['ok' => false, 'message' => 'Запрос отклонён']);
+        exit;
+    }
+}
+
+/* Антифлуд: не более 3 заявок с одного IP за 10 минут */
+$rateFile = sys_get_temp_dir() . '/quiz_rate_' . hash('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? ''));
+$rateRaw  = @file_get_contents($rateFile);
+$rateData = $rateRaw ? @unserialize($rateRaw) : ['count' => 0, 'start' => time()];
+if (!is_array($rateData) || !isset($rateData['count'], $rateData['start'])) {
+    $rateData = ['count' => 0, 'start' => time()];
+}
+if (time() - (int) $rateData['start'] > 600) {
+    $rateData = ['count' => 0, 'start' => time()];
+}
+if (++$rateData['count'] > 3) {
+    http_response_code(429);
+    echo json_encode(['ok' => false, 'message' => 'Слишком много заявок. Попробуйте позже.']);
+    exit;
+}
+@file_put_contents($rateFile, serialize($rateData));
 
 $configFile = __DIR__ . '/config.php';
 if (!file_exists($configFile)) {
@@ -40,11 +69,33 @@ if (!is_array($data)) {
     exit;
 }
 
-/* ---------- Валидация (дублируем клиентскую на сервере) ---------- */
-$name  = mb_substr(strip_tags(trim((string) ($data['name'] ?? ''))), 0, 60);
-$phone = trim((string) ($data['phone'] ?? ''));
+/* ---------- Антиспам: honeypot ---------- */
+// Поле "website" скрыто от людей через CSS; если оно заполнено — это бот.
+// Боту не раскрываем правду: отвечаем «ок», ничего не отправляя.
+if (!empty($data['website'])) {
+    echo json_encode(['ok' => true]);
+    exit;
+}
 
-if (mb_strlen($name) < 2 || !preg_match('/^\+?[\d\s()\-]{10,18}$/', $phone)) {
+/* ---------- 152-ФЗ: согласие обязательно и на сервере ---------- */
+if (empty($data['consent'])) {
+    http_response_code(422);
+    echo json_encode(['ok' => false, 'message' => 'Необходимо согласие на обработку персональных данных']);
+    exit;
+}
+
+/* ---------- Валидация (дублируем клиентскую на сервере) ---------- */
+$nameRaw  = $data['name'] ?? '';
+$phoneRaw = $data['phone'] ?? '';
+$name  = is_string($nameRaw)  ? mb_substr(strip_tags(trim($nameRaw)), 0, 60)  : '';
+$phone = is_string($phoneRaw) ? trim($phoneRaw) : '';
+
+// В номере должны быть реальные цифры (10–15): «----------» проходит
+// по форме, но не по содержанию
+$phoneDigits = preg_replace('/\D/', '', $phone);
+if (mb_strlen($name) < 2
+    || !preg_match('/^\+?[\d\s()\-]{10,18}$/', $phone)
+    || strlen($phoneDigits) < 10 || strlen($phoneDigits) > 15) {
     http_response_code(422);
     echo json_encode(['ok' => false, 'message' => 'Проверьте имя и телефон']);
     exit;
@@ -67,7 +118,8 @@ $comment    = $field('comment', 300);
 /* ---------- Telegram ---------- */
 function sendTelegram(string $text, array $config): bool
 {
-    if (empty($config['telegram_token']) || empty($config['telegram_chat_id'])) {
+    if (empty($config['telegram_token']) || empty($config['telegram_chat_id'])
+        || !function_exists('curl_init')) {
         return false;
     }
 

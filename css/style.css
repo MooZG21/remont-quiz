@@ -36,6 +36,10 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+/* Атрибут hidden сильнее любых display-классов:
+   без этого .btn/.quiz-nav перебивают UA-стиль и «скрытые» кнопки видны */
+[hidden] { display: none !important; }
+
 html {
     scroll-behavior: smooth;
     scroll-padding-top: 84px;
@@ -71,7 +75,6 @@ a:hover { text-decoration: underline; }
 .section__title {
     font-size: clamp(26px, 5vw, 40px);
     font-weight: 800;
-    letter-spacing: -.01em;
     margin-bottom: 14px;
 }
 
@@ -124,7 +127,7 @@ a:hover { text-decoration: underline; }
     border-radius: 10px;
     background: var(--accent);
     color: #12161D;
-    font-weight: 900;
+    font-weight: 800;
 }
 .logo__text { display: flex; flex-direction: column; line-height: 1.25; }
 .logo__text strong { font-size: 16px; }
@@ -153,19 +156,13 @@ a:hover { text-decoration: underline; }
 }
 
 /* ---------- 4. Hero ---------- */
-/* Фон: тёмный градиент поверх фото интерьера. WebP включается через @supports */
+/* Фон: тёмный градиент поверх фото интерьера.
+   WebP напрямую: формат поддерживают все современные браузеры (Safari 14+, 2020).
+   Старый @supports-приём не работал — он проверяет синтаксис url(), а не формат. */
 .hero {
     background:
         linear-gradient(180deg, rgba(18, 22, 29, .82) 0%, rgba(18, 22, 29, .94) 100%),
-        url('../img/hero-renovation.jpg') center 40% / cover no-repeat;
-}
-
-@supports (background-image: url('../img/hero-renovation.webp')) {
-    .hero {
-        background-image:
-            linear-gradient(180deg, rgba(18, 22, 29, .82) 0%, rgba(18, 22, 29, .94) 100%),
-            url('../img/hero-renovation.webp');
-    }
+        url('../img/hero-renovation.webp') center 40% / cover no-repeat;
 }
 
 .hero { padding-block: 72px 56px; }
@@ -181,9 +178,9 @@ a:hover { text-decoration: underline; }
 
 .hero__title {
     font-size: clamp(30px, 6.4vw, 54px);
-    font-weight: 900;
+    font-weight: 800;
     line-height: 1.12;
-    letter-spacing: -.015em;
+    letter-spacing: -.01em;
     margin-bottom: 18px;
     max-width: 780px;
 }
@@ -310,7 +307,7 @@ a:hover { text-decoration: underline; }
 .quiz-slider__value {
     display: block;
     font-size: 34px;
-    font-weight: 900;
+    font-weight: 800;
     color: var(--accent);
     text-align: center;
     margin-bottom: 14px;
@@ -322,6 +319,7 @@ a:hover { text-decoration: underline; }
     height: 32px;
     cursor: grab;
 }
+.quiz-slider input[type="range"]:active { cursor: grabbing; }
 .quiz-slider__scale {
     display: flex;
     justify-content: space-between;
@@ -372,13 +370,25 @@ a:hover { text-decoration: underline; }
     flex-shrink: 0;
 }
 
+/* honeypot: физически скрытое поле, видимое только ботам */
+.hp-field {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 /* Навигация квиза */
 .quiz-nav {
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
     margin-top: 20px;
 }
-.quiz-nav .btn { flex: 1; }
+.quiz-nav .btn { flex: 1 1 auto; }
 .quiz-nav__back { flex: 0 0 auto; }
 
 /* Результат */
@@ -400,7 +410,7 @@ a:hover { text-decoration: underline; }
 }
 .result-plate__price {
     font-size: clamp(32px, 7vw, 52px);
-    font-weight: 900;
+    font-weight: 800;
     color: var(--accent);
     font-variant-numeric: tabular-nums;
     margin-bottom: 6px;
@@ -487,7 +497,7 @@ a:hover { text-decoration: underline; }
     border-radius: 50%;
     background: var(--accent);
     color: #12161D;
-    font-weight: 900;
+    font-weight: 800;
     margin-bottom: 10px;
 }
 .step-card h3 { font-size: 16.5px; margin-bottom: 6px; }
@@ -597,8 +607,9 @@ a:hover { text-decoration: underline; }
     .quiz-card { padding: 32px 36px 28px; }
     .quiz-options { grid-template-columns: repeat(2, 1fr); }
     .quiz-form { grid-template-columns: 1fr 1fr; }
-    .quiz-form__field--wide,
-    .quiz-consent { grid-column: 1 / -1; }
+.quiz-form__field--wide,
+.quiz-form__error--wide,
+.quiz-consent { grid-column: 1 / -1; }
 
     .features__grid { grid-template-columns: repeat(2, 1fr); }
     .steps__grid { grid-template-columns: repeat(5, 1fr); }

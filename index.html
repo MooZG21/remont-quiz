@@ -216,6 +216,11 @@
                     <fieldset class="quiz-step" data-step="4" hidden>
                         <legend class="quiz-step__title">Куда отправить расчёт и скидку?</legend>
                         <div class="quiz-form">
+                            <!-- honeypot: скрытое поле, заполняют только боты -->
+                            <label class="hp-field" aria-hidden="true">
+                                Не заполняйте это поле
+                                <input type="text" id="q-website" name="website" tabindex="-1" autocomplete="off">
+                            </label>
                             <div class="quiz-form__field">
                                 <label for="q-name">Имя <span class="req">*</span></label>
                                 <input type="text" id="q-name" name="name" autocomplete="name"
@@ -228,16 +233,16 @@
                                        placeholder="+7 ___ ___-__-__" maxlength="18">
                                 <span class="quiz-form__error" data-error-for="q-phone"></span>
                             </div>
-                            <div class="quiz-form__field">
+                            <div class="quiz-form__field quiz-form__field--wide">
                                 <label for="q-comment">Комментарий <span class="quiz-step__hint">(необязательно)</span></label>
                                 <input type="text" id="q-comment" name="comment"
                                        placeholder="Например: студия в новостройке, заселяемся в мае" maxlength="300">
                             </div>
                             <label class="quiz-consent">
                                 <input type="checkbox" id="q-consent" name="consent">
-                                <span>Согласен(а) на обработку персональных данных (152-ФЗ)</span>
+                                <span>Согласен(а) на <a href="privacy.html">обработку персональных данных</a> (152-ФЗ)</span>
                             </label>
-                            <span class="quiz-form__error" data-error-for="q-consent"></span>
+                            <span class="quiz-form__error quiz-form__error--wide" data-error-for="q-consent"></span>
                         </div>
                     </fieldset>
 

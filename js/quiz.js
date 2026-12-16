@@ -58,7 +58,7 @@ function renderStep() {
 
     const percent = ((currentStep + 1) / TOTAL_STEPS) * 100;
     bar.style.width = `${percent}%`;
-    bar.parentElement.setAttribute('aria-valuenow', String(Math.round(percent)));
+    bar.setAttribute('aria-valuenow', String(Math.round(percent)));
     stepLabel.textContent = `Шаг ${currentStep + 1} из ${TOTAL_STEPS}`;
 
     btnBack.hidden = currentStep === 0;
@@ -150,7 +150,12 @@ function validateContacts() {
         clearError(name);
     }
 
-    if (!/^\+?[\d\s()-]{10,18}$/.test(phone.value.trim())) {
+    // В строке должны быть реальные цифры (10–15): регекс ниже одним
+    // форматом не отсекает «----------» и «((((()))))»
+    const phoneValue = phone.value.trim();
+    const phoneDigits = phoneValue.replace(/\D/g, '');
+    const isPhoneShape = /^\+?[\d\s()-]{10,18}$/.test(phoneValue);
+    if (!isPhoneShape || phoneDigits.length < 10 || phoneDigits.length > 15) {
         setError(phone, 'Телефон в формате +7 ___ ___-__-__ — иначе мы не дозвонимся.');
         valid = false;
     } else {
@@ -167,8 +172,10 @@ function validateContacts() {
     return valid;
 }
 
-// Очистка ошибок при вводе
-form.addEventListener('input', (e) => {
+// Очистка ошибок при вводе.
+// Важно: инпуты лежат в fieldset'ах квиза, а не внутри скрытой формы-носителя
+// #quiz-form, поэтому слушаем ввод на карточке квиза, а не на форме.
+card.addEventListener('input', (e) => {
     if (e.target.matches('input')) clearError(e.target);
 });
 
@@ -244,6 +251,9 @@ function buildLead(calc) {
         name: state.name,
         phone: state.phone,
         comment: state.comment,
+        // honeypot: боты заполняют скрытое поле — люди его не видят
+        website: (document.getElementById('q-website')?.value || '').trim(),
+        consent: document.getElementById('q-consent').checked,
         object: state.object,
         area_m2: state.area,
         renovation: state.renovation,
@@ -305,8 +315,14 @@ async function sendToTelegram(lead) {
 /**
  * Показывает расчёт, отправляет лид и переключает карточку в режим результата.
  */
+let isSubmitting = false;
+
 async function finishQuiz() {
-    if (!validateContacts()) return;
+    if (isSubmitting || !validateContacts()) return;
+    isSubmitting = true;
+    btnSubmit.disabled = true;
+    const origLabel = btnSubmit.textContent;
+    btnSubmit.textContent = 'Считаю и отправляю…';
 
     // Сохраняем контакты в state
     state.name = document.getElementById('q-name').value.trim();
@@ -316,17 +332,24 @@ async function finishQuiz() {
     const calc = calculate();
     const lead = buildLead(calc);
 
-    // Отправляем параллельно: скорость важнее строгой последовательности
-    const [tgOk, sheetsOk] = await Promise.all([sendToTelegram(lead), sendToSheets(lead)]);
-
-    renderResult(calc, { tgOk, sheetsOk });
+    try {
+        // Отправляем параллельно: скорость важнее строгой последовательности
+        const [tgOk, sheetsOk] = await Promise.all([sendToTelegram(lead), sendToSheets(lead)]);
+        renderResult(calc, { tgOk, sheetsOk });
+    } finally {
+        isSubmitting = false;
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = origLabel;
+    }
 }
 
 /**
  * Рисует итоговый блок с расчётом и статусом отправки.
  */
 function renderResult(calc, delivery) {
-    // Скрываем вопросы и навигацию
+    // Скрываем прогресс, вопросы и навигацию
+    card.querySelector('.quiz-progress').hidden = true;
+    stepLabel.hidden = true;
     steps.forEach((s) => { s.hidden = true; });
     card.querySelector('.quiz-nav').hidden = true;
 
@@ -334,11 +357,15 @@ function renderResult(calc, delivery) {
     const deadline = new Date(Date.now() + DISCOUNT_DAYS * 24 * 60 * 60 * 1000)
         .toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
 
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+    ));
+
     const summaryRows = [
-        `<strong>Объект:</strong> ${state.object}`,
-        `<strong>Площадь:</strong> ${state.area} м²`,
-        `<strong>Ремонт:</strong> ${state.renovation}`,
-        `<strong>Доп. работы:</strong> ${state.extras.map((e) => e.title).join(', ') || 'не выбраны'}`,
+        `<strong>Объект:</strong> ${esc(state.object)}`,
+        `<strong>Площадь:</strong> ${esc(state.area)} м²`,
+        `<strong>Ремонт:</strong> ${esc(state.renovation)}`,
+        `<strong>Доп. работы:</strong> ${esc(state.extras.map((e) => e.title).join(', ') || 'не выбраны')}`,
     ];
 
     const statusText = delivery.tgOk || delivery.sheetsOk
@@ -358,18 +385,29 @@ function renderResult(calc, delivery) {
             </p>
             <div class="result-summary"><ul>${summaryRows.map((r) => `<li>${r}</li>`).join('')}</ul></div>
             <p class="result-status ${delivery.tgOk || delivery.sheetsOk ? 'is-success' : 'is-error'}">${statusText}</p>
+            <button type="button" class="btn btn--outline" id="quiz-reset" style="margin-top:16px">Рассчитать другой вариант</button>
         </div>
     `;
     resultBox.hidden = false;
+
+    document.getElementById('quiz-reset')?.addEventListener('click', () => {
+        resultBox.hidden = true;
+        card.querySelector('.quiz-progress').hidden = false;
+        stepLabel.hidden = false;
+        card.querySelector('.quiz-nav').hidden = false;
+        currentStep = 0;
+        renderStep();
+    });
 
     // Прокручиваем к результату (полезно на телефоне)
     resultBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
-/* Кнопка «Получить расчёт» (submit) */
-btnSubmit.addEventListener('click', finishQuiz);
+/* Кнопка «Получить расчёт»: у неё type="submit" + form="quiz-form",
+   поэтому клик сам триггерит submit-событие формы. Отдельный click-листенер
+   здесь НЕ нужен — иначе finishQuiz сработает дважды и лид уйдёт дважды. */
 
-/* Enter в форме контактов = отправка */
+/* Enter / отправка формы контактов */
 form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (currentStep === TOTAL_STEPS - 1) finishQuiz();
