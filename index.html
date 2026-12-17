@@ -4,28 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <!-- ============ SEO (замените домен после деплоя) ============ -->
+    <!-- ============ SEO ============ -->
     <title>Ремонт квартир под ключ в Казани — рассчитайте смету за 1 минуту</title>
     <meta name="description" content="Капитальный и дизайнерский ремонт квартир в Казани по фиксированной смете. Пройдите квиз из 5 вопросов — получите расчёт стоимости, сроков и скидку 10%. Работаем по договору, гарантия 2 года.">
-    <link rel="canonical" href="https://remontpro-kazan.ru/">
+<link rel="canonical" href="/">
     <meta name="robots" content="index, follow">
 
     <!-- Open Graph -->
     <meta property="og:type" content="website">
     <meta property="og:locale" content="ru_RU">
-    <meta property="og:url" content="https://remontpro-kazan.ru/">
     <meta property="og:site_name" content="РемонтПро">
     <meta property="og:title" content="Ремонт под ключ в Казани — смета за 1 минуту">
     <meta property="og:description" content="Квиз-калькулятор: 5 вопросов — и вы знаете примерную стоимость, сроки ремонта и персональную скидку 10%.">
-    <meta property="og:image" content="https://remontpro-kazan.ru/img/hero-renovation.jpg">
+    <meta property="og:image" content="/img/hero-renovation.jpg">
     <meta property="og:image:width" content="1344">
     <meta property="og:image:height" content="768">
 
     <!-- Иконки и стили -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
-    <!-- Шрифты: self-hosted Golos Text (cyrillic + latin) -->
-    <link rel="preload" href="fonts/golos-text-400-900-normal-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- Шрифты: self-hosted Onest (cyrillic + latin) -->
+    <link rel="preload" href="fonts/onest-100-900-normal-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="fonts/fonts.css">
     <link rel="stylesheet" href="css/style.css">
 
@@ -36,8 +35,8 @@
         "@type": "LocalBusiness",
         "name": "РемонтПро",
         "description": "Ремонт квартир под ключ в Казани: фиксированная смета, договор, гарантия 2 года.",
-        "url": "https://remontpro-kazan.ru/",
-        "image": "https://remontpro-kazan.ru/img/hero-renovation.jpg",
+        "url": "/",
+        "image": "/img/hero-renovation.jpg",
         "telephone": "+7 (843) 000-00-00",
         "address": {
             "@type": "PostalAddress",
@@ -52,6 +51,8 @@
     <script src="js/quiz.js" defer></script>
 </head>
 <body>
+    <a class="skip-link" href="#main">Перейти к содержимому</a>
+
     <!-- ================= Шапка ================= -->
     <header class="header">
         <div class="container header__inner">
@@ -59,14 +60,32 @@
                 <span class="logo__mark" aria-hidden="true">РП</span>
                 <span class="logo__text"><strong>РемонтПро</strong><small>ремонт квартир · Казань</small></span>
             </a>
+
+            <nav class="nav" id="nav" aria-label="Основная навигация">
+                <ul class="nav__list">
+                    <li><a class="nav__link" href="#quiz">Квиз-калькулятор</a></li>
+                    <li><a class="nav__link" href="#steps">Этапы работы</a></li>
+                    <li><a class="nav__link" href="#gallery">Примеры работ</a></li>
+                    <li><a class="nav__link" href="#faq">Вопросы</a></li>
+                </ul>
+                <a class="btn btn--accent nav__cta" href="#quiz">Рассчитать смету</a>
+                <!-- Телефон доступен и на мобильных — внутри открытого меню -->
+                <a class="nav__phone" href="tel:+78430000000">+7 (843) 000-00-00</a>
+            </nav>
+
             <div class="header__actions">
                 <a class="header__phone" href="tel:+78430000000">+7 (843) 000-00-00</a>
-                <a class="btn btn--accent" href="#quiz">Рассчитать смету</a>
+                <button class="burger" id="burger" type="button"
+                        aria-label="Открыть меню" aria-expanded="false" aria-controls="nav">
+                    <span class="burger__line" aria-hidden="true"></span>
+                    <span class="burger__line" aria-hidden="true"></span>
+                    <span class="burger__line" aria-hidden="true"></span>
+                </button>
             </div>
         </div>
     </header>
 
-    <main>
+    <main id="main">
         <!-- ================= Hero ================= -->
         <section class="hero" aria-labelledby="hero-title">
             <div class="container hero__inner">
@@ -89,6 +108,11 @@
                         <li>Оплата по этапам</li>
                     </ul>
                 </div>
+                <picture class="hero__media">
+                    <source srcset="img/hero-renovation.webp" type="image/webp">
+                    <img src="img/hero-renovation.jpg" width="1344" height="768" fetchpriority="high"
+                         alt="Светлая гостиная после ремонта под ключ">
+                </picture>
             </div>
         </section>
 
@@ -261,8 +285,8 @@
 
                 <p class="quiz__note">
                     Расчёт предварительный: точную смету составим после бесплатного
-                    выезда замерщика. Данные из квиза уходят нам в Telegram
-                    и в таблицу заявок — без спама и передачи третьим лицам.
+                    выезда замерщика. Данные нужны только для расчёта —
+                    без спама и передачи третьим лицам.
                 </p>
 
                 <!-- Скрытая форма-носитель для нативной отправки из квиза -->
@@ -309,14 +333,10 @@
             </div>
         </section>
 
-        <!-- ================= Примеры работ (плейсхолдеры) ================= -->
-        <section class="gallery section" aria-labelledby="gallery-title">
+        <!-- ================= Примеры работ ================= -->
+        <section class="gallery section" id="gallery" aria-labelledby="gallery-title">
             <div class="container">
                 <h2 class="section__title" id="gallery-title">Примеры работ</h2>
-                <p class="quiz__note">
-                    Плейсхолдеры: замените блоки ниже на реальные фото объектов
-                    (например, <code>img/work-1.jpg … work-4.jpg</code>).
-                </p>
                 <div class="gallery__grid">
                     <figure class="gallery-item gallery-item--1"><figcaption>Студия 28 м², ЖК «Светлая» · косметический</figcaption></figure>
                     <figure class="gallery-item gallery-item--2"><figcaption>2-комнатная 54 м², вторичка · капитальный</figcaption></figure>
@@ -362,7 +382,6 @@
                     <span class="logo__mark" aria-hidden="true">РП</span>
                     <span class="logo__text"><strong>РемонтПро</strong><small>ремонт квартир · Казань</small></span>
                 </a>
-                <p class="footer__note">Демо-проект для портфолио. Цены и цифры условные.</p>
             </div>
             <nav aria-label="Навигация в подвале">
                 <ul class="footer__nav">

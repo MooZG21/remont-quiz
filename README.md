@@ -11,21 +11,24 @@
 - Квиз на чистом JS: state-машина, валидация, расчёт, без библиотек
 - PHP 7.4+ (cURL → Telegram Bot API) — серверная часть
 - Google Apps Script (JavaScript) — приём заявок в Google Sheets
-- Self-hosted Golos Text (woff2, cyrillic + latin)
+- Self-hosted Onest (woff2, cyrillic + latin)
+- Дизайн-токены — по дизайн-файлу `DESIGN (1).md` (Experience Calm): палитра, типографика,
+  отступы, радиусы и движение собраны в `:root` в `css/style.css`. Figtree из дизайн-файла
+  без кириллицы, поэтому заменён Onest
 
 ## Структура проекта
 
 ```
 03-remont-quiz/
 ├── index.html               # лендинг: hero → квиз → преимущества → этапы → работы → FAQ
-├── css/style.css            # стили (тёмная тема, оранжевый акцент)
+├── css/style.css            # стили (светлая тема по DESIGN (1).md, синий акцент)
 ├── js/quiz.js               # движок квиза: шаги, расчёт, отправка
 ├── php/
 │   ├── lead.php             # приём JSON-лида → Telegram Bot API
 │   └── config.example.php   # шаблон конфига (копировать в config.php)
 ├── google-apps-script/
 │   └── Code.gs              # код для Apps Script: заявки в Google Таблицу
-├── fonts/                   # Golos Text woff2 + fonts.css
+├── fonts/                   # Onest woff2 + fonts.css
 ├── img/                     # hero (webp/jpg)
 ├── favicon.svg, robots.txt, sitemap.xml
 └── README.md, PORTFOLIO.md, CHECKLIST.md
@@ -84,8 +87,6 @@ php -S localhost:8000              # с PHP: Telegram-отправка зара�
   Sheets-отправка работает даже без PHP (она клиентская). Подходит для
   показа клиенту до покупки хостинга.
 - **PHP-хостинг**: загрузить папку целиком — Telegram-отправка включится.
-- Перед выкладкой заменить домен в `index.html` (canonical, OG),
-  `robots.txt`, `sitemap.xml`.
 
 ## Замены перед продакшеном
 

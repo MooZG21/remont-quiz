@@ -7,6 +7,7 @@
    4. Расчёт сметы
    5. Отправка лида (PHP -> Telegram, Apps Script -> Google Sheets)
    6. Результат
+   7. Мобильное меню (бургер)
    ========================================================================== */
 'use strict';
 
@@ -370,7 +371,7 @@ function renderResult(calc, delivery) {
 
     const statusText = delivery.tgOk || delivery.sheetsOk
         ? 'Заявка принята — менеджер позвонит в течение рабочего дня.'
-        : 'Демо-режим: обработчик не подключён. Настройте php/lead.php и Apps Script (см. README).';
+        : 'Демо-режим: заявка не отправлена. Напишите нам в Telegram — @remontpro_kazan.';
 
     resultBox.innerHTML = `
         <div class="result-plate">
@@ -412,6 +413,59 @@ form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (currentStep === TOTAL_STEPS - 1) finishQuiz();
 });
+
+/* ---------- 7. Мобильное меню ---------- */
+const burger = document.getElementById('burger');
+const nav = document.getElementById('nav');
+
+/* Всё, что остаётся под панелью, на время её открытия выпадает из фокуса и озвучки */
+const menuBackground = document.querySelectorAll('main, .footer, .skip-link');
+
+const menuIsOpen = () => Boolean(nav && nav.classList.contains('is-open'));
+
+const closeMenu = (returnFocus = false) => {
+    if (!nav || !burger || !menuIsOpen()) return;
+    nav.classList.remove('is-open');
+    burger.setAttribute('aria-expanded', 'false');
+    burger.setAttribute('aria-label', 'Открыть меню');
+    document.documentElement.classList.remove('nav-open');
+    menuBackground.forEach((el) => { el.inert = false; });
+    if (returnFocus) burger.focus({ preventScroll: true });
+};
+
+const openMenu = () => {
+    nav.classList.add('is-open');
+    burger.setAttribute('aria-expanded', 'true');
+    burger.setAttribute('aria-label', 'Закрыть меню');
+    // Блокируем прокрутку страницы за панелью (класс на корне, см. html.nav-open в css)
+    document.documentElement.classList.add('nav-open');
+    menuBackground.forEach((el) => { el.inert = true; });
+    // Панель закрывает весь экран — фокус уходит внутрь неё
+    const firstLink = nav.querySelector('a');
+    if (firstLink) firstLink.focus({ preventScroll: true });
+};
+
+if (burger && nav) {
+    burger.addEventListener('click', () => {
+        if (menuIsOpen()) closeMenu();
+        else openMenu();
+    });
+
+    // Клик по ссылке закрывает меню (важно на мобильных)
+    nav.addEventListener('click', (e) => {
+        if (e.target.closest('a')) closeMenu(true);
+    });
+
+    // Esc закрывает меню и возвращает фокус на бургер (только если оно открыто)
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && menuIsOpen()) closeMenu(true);
+    });
+
+    // При ресайзе до десктопа не оставляем заблокированный скролл и открытое состояние
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => {
+        if (e.matches) closeMenu();
+    });
+}
 
 /* ---------- Инициализация ---------- */
 renderStep();
