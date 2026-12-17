@@ -9,7 +9,7 @@
 
 - HTML5, CSS3 (Grid/Flexbox, custom properties, aspect-ratio), ES6+
 - Квиз на чистом JS: state-машина, валидация, расчёт, без библиотек
-- PHP 7.4+ (cURL → Telegram Bot API) — серверная часть
+- PHP 7.4+ (cURL → Telegram Bot API, mail() и резервный файл) — серверная часть
 - Google Apps Script (JavaScript) — приём заявок в Google Sheets
 - Self-hosted Onest (woff2, cyrillic + latin)
 - Дизайн-токены — по дизайн-файлу `DESIGN (1).md` (Experience Calm): палитра, типографика,
@@ -24,12 +24,14 @@
 ├── css/style.css            # стили (светлая тема по DESIGN (1).md, синий акцент)
 ├── js/quiz.js               # движок квиза: шаги, расчёт, отправка
 ├── php/
-│   ├── lead.php             # приём JSON-лида → Telegram Bot API
-│   └── config.example.php   # шаблон конфига (копировать в config.php)
+│   ├── lead.php             # приём JSON-лида → Telegram, затем email, затем файл
+│   ├── config.example.php   # шаблон конфига (копировать в config.php)
+│   └── leads/               # резервные копии заявок (закрыт от чтения по HTTP)
 ├── google-apps-script/
 │   └── Code.gs              # код для Apps Script: заявки в Google Таблицу
 ├── fonts/                   # Onest woff2 + fonts.css
 ├── img/                     # hero (webp/jpg)
+├── .gitignore               # php/config.php и php/leads/ не коммитятся
 ├── favicon.svg, robots.txt, sitemap.xml
 └── README.md, PORTFOLIO.md, CHECKLIST.md
 ```
@@ -41,6 +43,15 @@ python3 -m http.server 8000        # только просмотр (квиз п�
 php -S localhost:8000              # с PHP: Telegram-отправка заработает
 ```
 
+Без бота и хостинга обработчик можно проверить на этом компьютере: стенд подменяет
+Telegram мок-сервером, письма ловит Mailpit, наружу ничего не уходит
+(нужны модули Open Server — PHP и Mailpit):
+
+```bash
+py D:\Cloude_projekt\tools\lead-tests\stand.py <папка психолога> <папка квиза>          # стенд для ручной проверки
+py D:\Cloude_projekt\tools\lead-tests\stand.py <папка психолога> <папка квиза> --check  # 51 автопроверка обоих обработчиков
+```
+
 ## Настройка Telegram (5 минут)
 
 1. [@BotFather](https://t.me/BotFather) → `/newbot` → сохранить токен.
@@ -48,6 +59,21 @@ php -S localhost:8000              # с PHP: Telegram-отправка зара�
 3. Написать боту любое сообщение (иначе Telegram запрещает боту писать первым).
 4. `cp php/config.example.php php/config.php` → вписать токен и chat_id.
 5. Отправить тестовую заявку — в чат придёт сообщение с расчётом.
+
+### Куда ещё попадает заявка
+
+По порядку: Telegram → email → резервный файл.
+
+- **Email** (необязательно): заполните `email_to` в `php/config.php` — если Telegram
+  недоступен, заявка уйдёт письмом через `mail()`.
+- **Файл**: если не сработал ни один канал, заявка сохраняется в `php/leads/leads.php`
+  (по строке JSON на заявку), а посетитель видит «Заявка принята» — лид не теряется.
+  Файл закрыт от чтения по HTTP; заглядывайте в него по FTP после сбоев.
+
+Лимит — 3 заявки с одного адреса за 10 минут (`rate_limit`, `rate_window`); ошибочный
+ввод лимит не расходует. Если хостинг за прокси с публичным адресом (Cloudflare и т.п.),
+укажите в `client_ip_header` заголовок с адресом посетителя.
+`php/config.php` и `php/leads/` внесены в `.gitignore` — токен бота не попадёт в репозиторий.
 
 ## Настройка Google Sheets (10 минут)
 
@@ -86,7 +112,8 @@ php -S localhost:8000              # с PHP: Telegram-отправка зара�
 - **GitHub Pages / Netlify**: всё, кроме `php/` — квиз работает в демо-режиме,
   Sheets-отправка работает даже без PHP (она клиентская). Подходит для
   показа клиенту до покупки хостинга.
-- **PHP-хостинг**: загрузить папку целиком — Telegram-отправка включится.
+- **PHP-хостинг**: загрузить папку целиком — Telegram-отправка включится
+  (кроме `php/config.php` — его создать на хостинге из `config.example.php`).
 
 ## Замены перед продакшеном
 

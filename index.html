@@ -270,11 +270,13 @@
                         </div>
                     </fieldset>
 
-                    <!-- Навигация квиза -->
+                    <!-- Навигация квиза: кнопки стоят на месте, скрытая помечена классом is-hidden (см. quiz.js) -->
                     <div class="quiz-nav">
-                        <button type="button" class="btn btn--outline quiz-nav__back" id="quiz-back" hidden>Назад</button>
-                        <button type="button" class="btn btn--accent btn--lg quiz-nav__next" id="quiz-next">Далее</button>
-                        <button type="submit" class="btn btn--accent btn--lg quiz-nav__submit" id="quiz-submit" hidden form="quiz-form">Получить расчёт и скидку</button>
+                        <button type="button" class="btn btn--outline quiz-nav__back is-hidden" id="quiz-back">Назад</button>
+                        <div class="quiz-nav__main">
+                            <button type="button" class="btn btn--accent btn--lg quiz-nav__next" id="quiz-next">Далее</button>
+                            <button type="submit" class="btn btn--accent btn--lg quiz-nav__submit is-hidden" id="quiz-submit" form="quiz-form">Получить расчёт и скидку</button>
+                        </div>
                     </div>
 
                     <!-- Результат (заполняется из JS) -->

@@ -8,6 +8,7 @@
    5. Отправка лида (PHP -> Telegram, Apps Script -> Google Sheets)
    6. Результат
    7. Мобильное меню (бургер)
+   8. FAQ: плавное раскрытие вопросов
    ========================================================================== */
 'use strict';
 
@@ -51,10 +52,47 @@ const form = document.getElementById('quiz-form');
 
 let currentStep = 0;
 
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cardAnim = null; // незавершённая анимация высоты карточки
+
+/**
+ * Подменяет содержимое карточки без прыжка: её высота проходит от старой к новой,
+ * а не меняется мгновенно. Без Web Animations API или при «уменьшить движение» — сразу.
+ * @param {() => void} mutate — меняет содержимое карточки
+ * @param {() => void} [after] — выполняется, когда высота доехала
+ */
+function swapCard(mutate, after) {
+    if (reducedMotion || !card.animate) {
+        mutate();
+        if (after) after();
+        return;
+    }
+    if (cardAnim) cardAnim.cancel();
+    const from = card.getBoundingClientRect().height;
+    mutate();
+    const to = card.offsetHeight;
+    if (Math.abs(to - from) < 1) {
+        if (after) after();
+        return;
+    }
+    cardAnim = card.animate(
+        [{ height: `${from}px`, overflow: 'hidden' }, { height: `${to}px`, overflow: 'hidden' }],
+        { duration: 320, easing: 'cubic-bezier(.4, 0, .2, 1)' } // = --dur-hover / --ease-hover в style.css
+    );
+    cardAnim.onfinish = () => {
+        cardAnim.cancel(); // снимаем фиксированную высоту — дальше карточка живёт своей
+        cardAnim = null;
+        if (after) after();
+    };
+}
+
+/** Прячет или показывает кнопку навигации, не убирая её из раскладки. */
+const setButtonHidden = (button, hidden) => button.classList.toggle('is-hidden', hidden);
+
 /* ---------- 2. Навигация по шагам ---------- */
 
 /** Показывает шаг currentStep и обновляет прогресс. */
-function renderStep() {
+function renderStepContent() {
     steps.forEach((step, i) => { step.hidden = i !== currentStep; });
 
     const percent = ((currentStep + 1) / TOTAL_STEPS) * 100;
@@ -62,9 +100,17 @@ function renderStep() {
     bar.setAttribute('aria-valuenow', String(Math.round(percent)));
     stepLabel.textContent = `Шаг ${currentStep + 1} из ${TOTAL_STEPS}`;
 
-    btnBack.hidden = currentStep === 0;
-    btnNext.hidden = currentStep === TOTAL_STEPS - 1;
-    btnSubmit.hidden = currentStep !== TOTAL_STEPS - 1;
+    // Фокус не должен теряться на кнопке, которая только что скрылась, — уводим его на соседнюю
+    const focused = document.activeElement;
+    setButtonHidden(btnBack, currentStep === 0);
+    setButtonHidden(btnNext, currentStep === TOTAL_STEPS - 1);
+    setButtonHidden(btnSubmit, currentStep !== TOTAL_STEPS - 1);
+    if (focused === btnBack && currentStep === 0) btnNext.focus({ preventScroll: true });
+    if (focused === btnNext && currentStep === TOTAL_STEPS - 1) btnSubmit.focus({ preventScroll: true });
+}
+
+function renderStep() {
+    swapCard(renderStepContent);
 }
 
 btnNext.addEventListener('click', () => {
@@ -104,6 +150,17 @@ const clearError = (el) => {
     if (errorEl) errorEl.textContent = '';
 };
 
+/** Плавно убирает подсказку об ошибке (или сразу — при «уменьшить движение»). */
+const removeHint = (hint) => {
+    if (!hint || !hint.isConnected) return;
+    if (reducedMotion || !hint.animate) {
+        hint.remove();
+        return;
+    }
+    const fade = hint.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
+    fade.onfinish = () => hint.remove();
+};
+
 /**
  * Проверяет, что на шаге выбрано всё необходимое.
  * Шаг 0 и 2 — обязателен выбор radio; шаг 1 (слайдер) и 3 (опции)
@@ -118,13 +175,15 @@ function validateStep(stepIndex) {
     if (stepIndex === 0 || stepIndex === 2) {
         const checked = fieldset.querySelector('input:checked');
         if (!checked) {
+            // Повторный клик не множит подсказки: прежнюю убираем, прежде чем вставить новую
+            fieldset.querySelector('.quiz-step__error')?.remove();
             fieldset
                 .querySelector('.quiz-step__title')
                 .insertAdjacentHTML('afterend',
                     '<p class="quiz-form__error quiz-step__error">Выберите один из вариантов, чтобы продолжить.</p>');
-            setTimeout(() => {
-                fieldset.querySelector('.quiz-step__error')?.remove();
-            }, 3000);
+            // Убираем подсказку так же плавно, как она появилась
+            const hint = fieldset.querySelector('.quiz-step__error');
+            setTimeout(() => removeHint(hint), 3000);
             return false;
         }
         return true;
@@ -349,10 +408,12 @@ async function finishQuiz() {
  */
 function renderResult(calc, delivery) {
     // Скрываем прогресс, вопросы и навигацию
-    card.querySelector('.quiz-progress').hidden = true;
-    stepLabel.hidden = true;
-    steps.forEach((s) => { s.hidden = true; });
-    card.querySelector('.quiz-nav').hidden = true;
+    const hideQuiz = () => {
+        card.querySelector('.quiz-progress').hidden = true;
+        stepLabel.hidden = true;
+        steps.forEach((s) => { s.hidden = true; });
+        card.querySelector('.quiz-nav').hidden = true;
+    };
 
     const discount = calc.base * DISCOUNT_PERCENT / 100;
     const deadline = new Date(Date.now() + DISCOUNT_DAYS * 24 * 60 * 60 * 1000)
@@ -389,19 +450,23 @@ function renderResult(calc, delivery) {
             <button type="button" class="btn btn--outline" id="quiz-reset" style="margin-top:16px">Рассчитать другой вариант</button>
         </div>
     `;
-    resultBox.hidden = false;
+    // Результат встаёт вместо вопросов. Прокручиваем к нему (полезно на телефоне), когда высота
+    // карточки доехала: иначе цель прокрутки будет посчитана по ещё не доехавшей высоте
+    swapCard(() => {
+        hideQuiz();
+        resultBox.hidden = false;
+    }, () => resultBox.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' }));
 
     document.getElementById('quiz-reset')?.addEventListener('click', () => {
-        resultBox.hidden = true;
-        card.querySelector('.quiz-progress').hidden = false;
-        stepLabel.hidden = false;
-        card.querySelector('.quiz-nav').hidden = false;
-        currentStep = 0;
-        renderStep();
+        swapCard(() => {
+            resultBox.hidden = true;
+            card.querySelector('.quiz-progress').hidden = false;
+            stepLabel.hidden = false;
+            card.querySelector('.quiz-nav').hidden = false;
+            currentStep = 0;
+            renderStepContent();
+        });
     });
-
-    // Прокручиваем к результату (полезно на телефоне)
-    resultBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 /* Кнопка «Получить расчёт»: у неё type="submit" + form="quiz-form",
@@ -464,6 +529,60 @@ if (burger && nav) {
     // При ресайзе до десктопа не оставляем заблокированный скролл и открытое состояние
     window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => {
         if (e.matches) closeMenu();
+    });
+}
+
+/* ---------- 8. FAQ: плавное раскрытие ---------- */
+/* Штатный <details> раскрывается скачком. Клик по <summary> перехватываем и анимируем высоту:
+   при открытии ответ сразу есть в разметке (иначе мигнёт), при закрытии исчезает только в конце.
+   Без Web Animations API или при «уменьшить движение» остаётся штатное поведение */
+const FAQ_DURATION = 360;          // = --dur-menu в style.css
+const FAQ_EASING = 'ease-in-out';  // = --ease-in-out в style.css
+const faqAnims = new WeakMap(); // незавершённая анимация раскрытия по элементу
+
+/** Высота свёрнутого <details>: summary плюс рамки и внутренние отступы самого вопроса. */
+const closedHeight = (item, summary) => {
+    const cs = getComputedStyle(item);
+    return summary.offsetHeight
+        + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)
+        + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+};
+
+if (Element.prototype.animate && !reducedMotion) {
+    document.querySelectorAll('.faq-item').forEach((item) => {
+        const summary = item.querySelector('summary');
+        if (!summary) return;
+
+        summary.addEventListener('click', (e) => {
+            e.preventDefault(); // штатное мгновенное раскрытие отменяем — раскрываем сами
+
+            // Клик во время анимации: разворачиваем её с той высоты, которая видна сейчас.
+            // Блок, который ещё закрывается, снова открываем — цель противоположна прошлому клику
+            const from = item.getBoundingClientRect().height;
+            const running = faqAnims.get(item);
+            if (running) running.anim.cancel();
+
+            const closing = running ? !running.closing : item.open;
+            let to;
+            if (closing) {
+                to = closedHeight(item, summary);
+            } else {
+                item.open = true;
+                to = item.offsetHeight;
+            }
+
+            const anim = item.animate(
+                [{ height: `${from}px` }, { height: `${to}px` }],
+                { duration: FAQ_DURATION, easing: FAQ_EASING, fill: 'forwards' }
+            );
+            faqAnims.set(item, { anim, closing });
+            anim.onfinish = () => {
+                faqAnims.delete(item);
+                // Закрытый вид держим до конца: ответ убираем из разметки только теперь
+                if (closing) item.open = false;
+                anim.cancel(); // снимаем фиксированную высоту — дальше блок живёт своей
+            };
+        });
     });
 }
 
