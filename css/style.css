@@ -737,7 +737,7 @@ a:focus-visible,
 .step-card h3 { font-size: var(--text-sm); font-weight: 700; margin-bottom: var(--sp-3); }
 .step-card p { color: var(--ink-soft); font-size: var(--text-xs); }
 
-/* ---------- 7. Галерея-плейсхолдеры ---------- */
+/* ---------- 7. Галерея ---------- */
 .gallery__grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -745,28 +745,24 @@ a:focus-visible,
 }
 
 .gallery-item {
-    position: relative;
-    aspect-ratio: 4 / 3;
     border-radius: var(--radius);
     overflow: hidden;
-    display: grid;
-    align-items: end;
-    padding: var(--sp-7);
-    /* Плейсхолдер: градиент вместо фото. Заменить на img/work-N.webp */
-    background: linear-gradient(135deg, var(--tint-strong) 0%, var(--tint) 55%, var(--bg) 100%);
-    border: 1px dashed var(--line-strong);
+    background: var(--surface);
+    border: 1px solid var(--line);
 }
-.gallery-item--1 { background-image: linear-gradient(135deg, var(--line), var(--bg)); }
-.gallery-item--2 { background-image: linear-gradient(160deg, var(--tint), var(--bg)); }
-.gallery-item--3 { background-image: linear-gradient(135deg, var(--line), var(--tint)); }
-.gallery-item--4 { background-image: linear-gradient(200deg, var(--line), var(--bg)); }
+
+.gallery-item img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
 
 .gallery-item figcaption {
     font-size: var(--text-xs);
     color: var(--ink);
-    background: var(--surface);
-    border-radius: var(--radius-sm);
-    padding: var(--sp-3) var(--sp-5);
+    text-align: center;
+    padding: var(--sp-3) var(--sp-4);
 }
 
 /* ---------- 8. FAQ ---------- */
@@ -931,4 +927,119 @@ a:focus-visible,
         transition-delay: 0ms !important;
         animation-duration: .01ms !important;
     }
+}
+
+/* ---------- 12. Лайтбокс «Примеров работ» ---------- */
+.gallery__grid .gallery-item {
+    cursor: zoom-in;
+}
+
+.lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px;
+    background: rgba(15, 23, 42, .88);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .25s ease, visibility .25s ease;
+}
+
+.lightbox.is-open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.lightbox__img {
+    max-width: min(1100px, 92vw);
+    max-height: 78vh;
+    width: auto;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, .45);
+    transform: scale(.96);
+    transition: transform .25s ease;
+}
+
+.lightbox.is-open .lightbox__img {
+    transform: scale(1);
+}
+
+.lightbox__caption {
+    color: #e2e8f0;
+    font-size: 15px;
+    text-align: center;
+}
+
+.lightbox__num {
+    opacity: .7;
+    margin-right: 8px;
+}
+
+.lightbox__close,
+.lightbox__nav {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.lightbox__close:hover,
+.lightbox__nav:hover {
+    background: rgba(255, 255, 255, .25);
+}
+
+.lightbox__close:active,
+.lightbox__nav:active {
+    transform: scale(.94);
+}
+
+.lightbox__close {
+    top: 18px;
+    right: 18px;
+}
+
+.lightbox__nav--prev {
+    left: 18px;
+    top: 50%;
+    margin-top: -22px;
+}
+
+.lightbox__nav--next {
+    right: 18px;
+    top: 50%;
+    margin-top: -22px;
+}
+
+.lightbox__close:focus-visible,
+.lightbox__nav:focus-visible,
+.gallery__grid img:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+    .lightbox {
+        padding: 12px;
+    }
+
+    .lightbox__nav--prev { left: 8px; }
+    .lightbox__nav--next { right: 8px; }
 }
